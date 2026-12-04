@@ -57,6 +57,7 @@ extension SwiftHealthKitReporterPlugin {
         case addAttachment
         case removeAttachment
         case sampleQueryWithDescriptors
+        case queryAnchor
         case quantitySeriesQuery
         case verifiableClinicalRecordQuery
         case cdaDocumentQuery
@@ -289,6 +290,27 @@ extension SwiftHealthKitReporterPlugin {
                 do {
                     result([
                         "relationships": try relationships.encoded(),
+                        "anchor": anchor.asArgument as Any
+                    ])
+                } catch {
+                    result(FlutterError(code: code, error: error))
+                }
+            }
+            reporter.manager.executeQuery(query)
+        case .queryAnchor:
+            let query = try reporter.reader.anchoredObjectQuery(
+                type: try arguments.string("identifier").asSampleType(),
+                predicate: try arguments.requiredSamplesPredicate(),
+                anchor: try arguments.anchor()
+            ) { (_, samples, deletedObjects, anchor, error) in
+                if let error = error {
+                    result(FlutterError(code: code, error: error))
+                    return
+                }
+                do {
+                    result([
+                        "samples": try samples.map { try $0.encoded() },
+                        "deletedObjects": try deletedObjects.map { try $0.encoded() },
                         "anchor": anchor.asArgument as Any
                     ])
                 } catch {

@@ -20,6 +20,7 @@ import 'model/sample_query_option.dart';
 import 'model/type/medication_type.dart';
 import 'model/type/scored_assessment_type.dart';
 import 'model/payload/activity_summary.dart';
+import 'model/payload/anchored_query_result.dart';
 import 'model/payload/category.dart';
 import 'model/payload/clinical_record.dart';
 import 'model/payload/characteristic/characteristic.dart';
@@ -102,6 +103,7 @@ import 'model/update_frequency.dart';
 /// - [addAttachment]
 /// - [removeAttachment]
 /// - [sampleQueryWithDescriptors]
+/// - [queryAnchor]
 /// - [quantitySeriesQuery]
 /// - [verifiableClinicalRecordQuery]
 /// - [cdaDocumentQuery]
@@ -277,18 +279,26 @@ class HealthKitReporter {
     if (anchor != null) {
       arguments['anchor'] = anchor;
     }
-    return _subscribe<(List<Sample>, List<DeletedObject>, String?)>(
-        'anchoredObjectQuery', arguments, (event) {
-      final map = Map<String, dynamic>.from(event);
-      return (
-        Sample.collect(map['samples']),
-        [
-          for (final String element in List.from(map['deletedObjects']))
-            DeletedObject.fromJson(jsonDecode(element))
-        ],
-        map['anchor'] as String?,
-      );
-    }, (update) => onUpdate(update.$1, update.$2, update.$3), onError);
+    return _subscribe<AnchoredQueryResult>(
+        'anchoredObjectQuery',
+        arguments,
+        _anchoredChanges,
+        (update) =>
+            onUpdate(update.samples, update.deletedObjects, update.newAnchor),
+        onError);
+  }
+
+  /// Reads the changes of an anchored object query as the native side sends them.
+  static AnchoredQueryResult _anchoredChanges(dynamic changes) {
+    final map = Map<String, dynamic>.from(changes);
+    return AnchoredQueryResult(
+      samples: Sample.collect(map['samples']),
+      deletedObjects: [
+        for (final String element in List.from(map['deletedObjects']))
+          DeletedObject.fromJson(jsonDecode(element))
+      ],
+      newAnchor: map['anchor'] as String?,
+    );
   }
 
   /// Will fetch the actual values as a first data snapshot
@@ -670,6 +680,29 @@ class HealthKitReporter {
     final result = await _methodChannel.invokeMethod('visionPrescriptionQuery',
         _queryArguments({...?predicate?.map}, limit: limit));
     return VisionPrescription.collect(jsonDecode(result));
+  }
+
+  /// Returns the samples and deleted objects of [identifier] once,
+  /// without listening for further changes like [anchoredObjectQuery] does.
+  /// Provide the [predicate] to set the date interval.
+  ///
+  /// Pass the [anchor] of the previous result to receive only the changes since;
+  /// without [anchor] the query starts from the beginning. Persist
+  /// [AnchoredQueryResult.newAnchor] as is, it is a base64 string.
+  ///
+  /// A sample of a kind the plugin can't read fails the whole query,
+  /// so no sample is skipped behind the anchor.
+  ///
+  static Future<AnchoredQueryResult> queryAnchor(
+      String identifier, Predicate predicate,
+      {String? anchor}) async {
+    final arguments = <String, dynamic>{
+      'identifier': identifier,
+      ...predicate.map,
+    };
+    if (anchor != null) arguments['anchor'] = anchor;
+    return _anchoredChanges(
+        await _methodChannel.invokeMethod('queryAnchor', arguments));
   }
 
   /// Returns the workout effort score samples related to workouts

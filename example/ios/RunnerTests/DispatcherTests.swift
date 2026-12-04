@@ -66,6 +66,41 @@ final class DispatcherTests: XCTestCase {
         XCTAssertEqual((malformed as? FlutterError)?.code, "workoutRouteQueryForWorkout")
     }
 
+    func testQueryAnchorValidatesItsArgumentsBeforeQuerying() {
+        let interval: [String: Any] = ["startTimestamp": 1_000.0, "endTimestamp": 2_000.0]
+        let steps = "HKQuantityTypeIdentifierStepCount"
+        let (unknown, _) = reply("queryAnchor", interval.merging(["identifier": "HKUnknown"]) { $1 })
+        XCTAssertEqual((unknown as? FlutterError)?.code, "queryAnchor")
+        XCTAssertEqual((unknown as? FlutterError)?.message, "Not a sample type: HKUnknown")
+        let (unbounded, _) = reply("queryAnchor", ["identifier": steps])
+        XCTAssertEqual((unbounded as? FlutterError)?.code, "queryAnchor")
+        XCTAssertTrue((unbounded as? FlutterError)?.message?.contains("startTimestamp") == true)
+        let (corrupt, _) = reply(
+            "queryAnchor",
+            interval.merging(["identifier": steps, "anchor": "not base64"]) { $1 }
+        )
+        XCTAssertEqual((corrupt as? FlutterError)?.code, "queryAnchor")
+        XCTAssertEqual((corrupt as? FlutterError)?.message, "Anchor is not a base64 string: not base64")
+    }
+
+    func testQueryAnchorRepliesOnce() {
+        let (result, _) = reply(
+            "queryAnchor",
+            [
+                "identifier": "HKQuantityTypeIdentifierStepCount",
+                "startTimestamp": 1_000.0,
+                "endTimestamp": 2_000.0
+            ]
+        )
+        if let error = result as? FlutterError {
+            XCTAssertEqual(error.code, "queryAnchor")
+        } else {
+            let changes = result as? [String: Any]
+            XCTAssertNotNil(changes?["samples"] as? [String])
+            XCTAssertNotNil(changes?["deletedObjects"] as? [String])
+        }
+    }
+
     func testSaveRejectsAnUnknownSampleKind() {
         let (result, _) = reply("save", ["unknown": [:]])
         XCTAssertEqual((result as? FlutterError)?.code, "save")

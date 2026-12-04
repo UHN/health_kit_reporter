@@ -329,6 +329,19 @@ final subscription = HealthKitReporter.anchoredObjectQuery(
 );
 ```
 
+**queryAnchor** reads the same changes once, without a subscription: it returns the samples, the deleted objects and the new anchor of one type, and needs a predicate.
+
+```dart
+final result = await HealthKitReporter.queryAnchor(
+  QuantityType.stepCount.identifier,
+  Predicate(start, end),
+  anchor: prefs.getString('stepsAnchor'),
+);
+if (result.newAnchor != null) {
+  prefs.setString('stepsAnchor', result.newAnchor!);
+}
+```
+
 ## Observing Data
 
 If you want to know, that something was changed in HealthKit, you can observe the repository.

@@ -116,6 +116,49 @@ void main() {
     expect(calls.single.arguments['activityUUID'], 'ACTIVITY-UUID');
   });
 
+  test('query_anchor_returns_the_changes_and_the_new_anchor', () async {
+    reply((_) => {
+          'samples': [jsonEncode(quantityJson())],
+          'deletedObjects': [
+            jsonEncode({'uuid': 'DELETED-UUID', 'metadata': null})
+          ],
+          'anchor': 'TkVYVA==',
+        });
+    final predicate = Predicate(DateTime(2026), DateTime(2027));
+    final result = await HealthKitReporter.queryAnchor(
+        QuantityType.stepCount.identifier, predicate,
+        anchor: 'U0FWRUQ=');
+    expect(calls.single.method, 'queryAnchor');
+    expect(calls.single.arguments, {
+      'identifier': 'HKQuantityTypeIdentifierStepCount',
+      ...predicate.map,
+      'anchor': 'U0FWRUQ=',
+    });
+    expect(result.samples.single, isA<Quantity>());
+    expect(result.deletedObjects.single.uuid, 'DELETED-UUID');
+    expect(result.newAnchor, 'TkVYVA==');
+  });
+
+  test('query_anchor_without_an_anchor_starts_from_the_beginning', () async {
+    reply((_) => {'samples': [], 'deletedObjects': [], 'anchor': null});
+    final result = await HealthKitReporter.queryAnchor(
+        QuantityType.stepCount.identifier,
+        Predicate(DateTime(2026), DateTime(2027)));
+    expect(calls.single.arguments.containsKey('anchor'), isFalse);
+    expect(result.samples, isEmpty);
+    expect(result.deletedObjects, isEmpty);
+    expect(result.newAnchor, isNull);
+  });
+
+  test('query_anchor_fails_with_the_native_error', () async {
+    reply((_) => throw PlatformException(code: 'queryAnchor', message: 'no'));
+    expect(
+        HealthKitReporter.queryAnchor(QuantityType.stepCount.identifier,
+            Predicate(DateTime(2026), DateTime(2027))),
+        throwsA(isA<PlatformException>()
+            .having((e) => e.code, 'code', 'queryAnchor')));
+  });
+
   test('anchored_object_query_round_trips_the_anchor', () async {
     reply((_) => anchoredChannel.name);
     messenger.setMockStreamHandler(anchoredChannel,

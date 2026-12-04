@@ -273,6 +273,19 @@ class Catalog {
             }
             return '${samples.length} samples\n$kinds';
           }),
+          DemoRow('queryAnchor',
+              'Steps of today added or deleted since the anchor of the last run',
+              run: () async {
+            const key = 'queryAnchorSteps';
+            final previous = _anchors[key];
+            final result = await HealthKitReporter.queryAnchor(
+                _steps.identifier, _today,
+                anchor: previous);
+            _anchors[key] = result.newAnchor;
+            return '+${result.samples.length} samples, '
+                '-${result.deletedObjects.length} deleted '
+                '${previous == null ? 'from the beginning' : 'since the last anchor'}\nanchor: ${result.newAnchor}';
+          }),
           DemoRow('quantitySeriesQuery',
               'The individual step counts inside the step samples of the last 7 days',
               run: () async {
