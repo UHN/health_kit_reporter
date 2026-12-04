@@ -1,11 +1,12 @@
+import '../decorator/extensions.dart';
 import 'package:health_kit_reporter/model/type/workout_type.dart';
 
-import 'device.dart';
 import 'sample.dart';
-import 'source_revision.dart';
+import 'metadata.dart';
+import 'payload.dart';
 
 /// Equivalent of [WorkoutRoute]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
@@ -16,22 +17,14 @@ import 'source_revision.dart';
 ///
 class WorkoutRoute extends Sample<WorkoutRouteHarmonized> {
   const WorkoutRoute(
-    String uuid,
-    String identifier,
-    num startTimestamp,
-    num endTimestamp,
-    Device? device,
-    SourceRevision sourceRevision,
-    WorkoutRouteHarmonized harmonized,
-  ) : super(
-          uuid,
-          identifier,
-          startTimestamp,
-          endTimestamp,
-          device,
-          sourceRevision,
-          harmonized,
-        );
+    super.uuid,
+    super.identifier,
+    super.startTimestamp,
+    super.endTimestamp,
+    super.device,
+    super.sourceRevision,
+    super.harmonized,
+  );
 
   /// General map representation
   ///
@@ -53,14 +46,14 @@ class WorkoutRoute extends Sample<WorkoutRouteHarmonized> {
 }
 
 /// Equivalent of [WorkoutRoute.Harmonized]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
 /// Has a [WorkoutRouteHarmonized.fromJson] constructor
 /// to create instances from JSON payload coming from iOS native code.
 ///
-class WorkoutRouteHarmonized {
+class WorkoutRouteHarmonized with Payload {
   const WorkoutRouteHarmonized(
     this.count,
     this.routes,
@@ -69,14 +62,15 @@ class WorkoutRouteHarmonized {
 
   final int count;
   final List<WorkoutRouteBatch> routes;
-  final Map<String, dynamic>? metadata;
+  final Metadata? metadata;
 
   /// General map representation
   ///
+  @override
   Map<String, dynamic> get map => {
         'count': count,
         'routes': routes.map((e) => e.map).toList(),
-        'metadata': metadata,
+        'metadata': metadata?.map,
       };
 
   /// General constructor from JSON payload
@@ -84,10 +78,10 @@ class WorkoutRouteHarmonized {
   WorkoutRouteHarmonized.fromJson(Map<String, dynamic> json)
       : count = json['count'],
         routes = WorkoutRouteBatch.collect(json['routes']),
-        metadata = json['metadata'];
+        metadata = Metadata.tryFromJson(json['metadata']);
 }
 
-class WorkoutRouteBatch {
+class WorkoutRouteBatch with Payload {
   const WorkoutRouteBatch(
     this.locations,
     this.done,
@@ -98,6 +92,7 @@ class WorkoutRouteBatch {
 
   /// General map representation
   ///
+  @override
   Map<String, dynamic> get map => {
         'locations': locations.map((e) => e.map).toList(),
         'done': done,
@@ -122,7 +117,7 @@ class WorkoutRouteBatch {
 }
 
 /// Equivalent of [WorkoutRoute.Location]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
@@ -132,7 +127,7 @@ class WorkoutRouteBatch {
 ///
 /// Requires [CoreLocation] permissions provided.
 ///
-class WorkoutRouteLocation {
+class WorkoutRouteLocation with Payload {
   const WorkoutRouteLocation(
     this.latitude,
     this.longitude,
@@ -161,6 +156,7 @@ class WorkoutRouteLocation {
 
   /// General map representation
   ///
+  @override
   Map<String, dynamic> get map => {
         'latitude': latitude,
         'longitude': longitude,
@@ -178,17 +174,17 @@ class WorkoutRouteLocation {
   /// General constructor from JSON payload
   ///
   WorkoutRouteLocation.fromJson(Map<String, dynamic> json)
-      : latitude = json['latitude'],
-        longitude = json['longitude'],
-        altitude = json['altitude'],
-        course = json['course'],
-        courseAccuracy = json['courseAccuracy'],
-        floor = json['floor'],
-        horizontalAccuracy = json['horizontalAccuracy'],
-        speed = json['speed'],
-        speedAccuracy = json['speedAccuracy'],
-        timestamp = json['timestamp'],
-        verticalAccuracy = json['verticalAccuracy'];
+      : latitude = parseNum(json['latitude']),
+        longitude = parseNum(json['longitude']),
+        altitude = parseNum(json['altitude']),
+        course = parseNum(json['course']),
+        courseAccuracy = tryParseNum(json['courseAccuracy']),
+        floor = tryParseNum(json['floor']),
+        horizontalAccuracy = parseNum(json['horizontalAccuracy']),
+        speed = parseNum(json['speed']),
+        speedAccuracy = tryParseNum(json['speedAccuracy']),
+        timestamp = parseNum(json['timestamp']),
+        verticalAccuracy = parseNum(json['verticalAccuracy']);
 
   /// Simplifies creating a list of objects from JSON payload.
   ///

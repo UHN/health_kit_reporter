@@ -1,7 +1,7 @@
 import 'package:health_kit_reporter/exceptions.dart';
 
 /// Equivalent of [QuantityType]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [identifier] extension representing
 /// original [String] of the type.
@@ -103,7 +103,6 @@ enum QuantityType {
   appleMoveTime,
   appleWalkingSteadiness,
   appleSleepingWristTemperature,
-  appleSleepingBreathingDisturbances,
   runningStrideLength,
   runningVerticalOscillation,
   runningGroundContactTime,
@@ -114,26 +113,23 @@ enum QuantityType {
   atrialFibrillationBurden,
   underwaterDepth,
   waterTemperature,
-  // Cycling metrics
+  environmentalSoundReduction,
   cyclingCadence,
   cyclingFunctionalThresholdPower,
   cyclingPower,
   cyclingSpeed,
-  // Distance metrics
-  distanceCrossCountrySkiing,
-  distancePaddleSports,
-  distanceRowing,
-  distanceSkatingSports,
-  // Speed metrics
-  crossCountrySkiingSpeed,
-  paddleSportsSpeed,
-  rowingSpeed,
-  // Other new metrics
-  environmentalSoundReduction,
-  estimatedWorkoutEffortScore,
   physicalEffort,
   timeInDaylight,
+  crossCountrySkiingSpeed,
+  distanceCrossCountrySkiing,
+  distancePaddleSports,
+  paddleSportsSpeed,
+  distanceRowing,
+  rowingSpeed,
+  distanceSkatingSports,
   workoutEffortScore,
+  estimatedWorkoutEffortScore,
+  appleSleepingBreathingDisturbances,
 }
 
 extension QuantityTypeIdentifier on QuantityType {
@@ -345,8 +341,8 @@ extension QuantityTypeIdentifier on QuantityType {
         return 'HKQuantityTypeIdentifierUnderwaterDepth';
       case QuantityType.waterTemperature:
         return 'HKQuantityTypeIdentifierWaterTemperature';
-      case QuantityType.appleSleepingBreathingDisturbances:
-        return 'HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances';
+      case QuantityType.environmentalSoundReduction:
+        return 'HKQuantityTypeIdentifierEnvironmentalSoundReduction';
       case QuantityType.cyclingCadence:
         return 'HKQuantityTypeIdentifierCyclingCadence';
       case QuantityType.cyclingFunctionalThresholdPower:
@@ -355,30 +351,30 @@ extension QuantityTypeIdentifier on QuantityType {
         return 'HKQuantityTypeIdentifierCyclingPower';
       case QuantityType.cyclingSpeed:
         return 'HKQuantityTypeIdentifierCyclingSpeed';
-      case QuantityType.distanceCrossCountrySkiing:
-        return 'HKQuantityTypeIdentifierDistanceCrossCountrySkiing';
-      case QuantityType.distancePaddleSports:
-        return 'HKQuantityTypeIdentifierDistancePaddleSports';
-      case QuantityType.distanceRowing:
-        return 'HKQuantityTypeIdentifierDistanceRowing';
-      case QuantityType.distanceSkatingSports:
-        return 'HKQuantityTypeIdentifierDistanceSkatingSports';
-      case QuantityType.crossCountrySkiingSpeed:
-        return 'HKQuantityTypeIdentifierCrossCountrySkiingSpeed';
-      case QuantityType.paddleSportsSpeed:
-        return 'HKQuantityTypeIdentifierPaddleSportsSpeed';
-      case QuantityType.rowingSpeed:
-        return 'HKQuantityTypeIdentifierRowingSpeed';
-      case QuantityType.environmentalSoundReduction:
-        return 'HKQuantityTypeIdentifierEnvironmentalSoundReduction';
-      case QuantityType.estimatedWorkoutEffortScore:
-        return 'HKQuantityTypeIdentifierEstimatedWorkoutEffortScore';
       case QuantityType.physicalEffort:
         return 'HKQuantityTypeIdentifierPhysicalEffort';
       case QuantityType.timeInDaylight:
         return 'HKQuantityTypeIdentifierTimeInDaylight';
+      case QuantityType.crossCountrySkiingSpeed:
+        return 'HKQuantityTypeIdentifierCrossCountrySkiingSpeed';
+      case QuantityType.distanceCrossCountrySkiing:
+        return 'HKQuantityTypeIdentifierDistanceCrossCountrySkiing';
+      case QuantityType.distancePaddleSports:
+        return 'HKQuantityTypeIdentifierDistancePaddleSports';
+      case QuantityType.paddleSportsSpeed:
+        return 'HKQuantityTypeIdentifierPaddleSportsSpeed';
+      case QuantityType.distanceRowing:
+        return 'HKQuantityTypeIdentifierDistanceRowing';
+      case QuantityType.rowingSpeed:
+        return 'HKQuantityTypeIdentifierRowingSpeed';
+      case QuantityType.distanceSkatingSports:
+        return 'HKQuantityTypeIdentifierDistanceSkatingSports';
       case QuantityType.workoutEffortScore:
         return 'HKQuantityTypeIdentifierWorkoutEffortScore';
+      case QuantityType.estimatedWorkoutEffortScore:
+        return 'HKQuantityTypeIdentifierEstimatedWorkoutEffortScore';
+      case QuantityType.appleSleepingBreathingDisturbances:
+        return 'HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances';
     }
   }
 }
