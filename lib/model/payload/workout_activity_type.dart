@@ -1,5 +1,3 @@
-import 'package:health_kit_reporter/exceptions.dart';
-
 /// Equivalent of [HKWorkoutActivityType]
 /// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
@@ -7,7 +5,7 @@ import 'package:health_kit_reporter/exceptions.dart';
 /// for available cases
 ///
 /// Has a factory method [from]
-/// Creating from [String]
+/// Creating from [int]; an unknown value reads as [other]
 ///
 enum WorkoutActivityType {
   americanFootball,
@@ -617,8 +615,10 @@ extension WorkoutActivityTypeFactory on WorkoutActivityType {
         return WorkoutActivityType.underwaterDiving;
       case 3000:
         return WorkoutActivityType.other;
+      // A workout type newer than this list reads as [other],
+      // so one new HealthKit type can't fail a whole workout query.
       default:
-        throw InvalidValueException('Unknown value: $value');
+        return WorkoutActivityType.other;
     }
   }
 }

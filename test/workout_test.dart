@@ -4,6 +4,13 @@ import 'package:health_kit_reporter/model/payload/workout_activity_type.dart';
 import 'package:health_kit_reporter/model/payload/workout_event_type.dart';
 
 void main() {
+  test('workout_activity_type_unknown_value_reads_as_other', () {
+    expect(WorkoutActivityTypeFactory.from(13), WorkoutActivityType.cycling);
+    expect(WorkoutActivityTypeFactory.from(3000), WorkoutActivityType.other);
+    expect(WorkoutActivityTypeFactory.from(9999), WorkoutActivityType.other);
+    expect(WorkoutActivityTypeFactory.from(0), WorkoutActivityType.other);
+  });
+
   test('workout_parse_from_json', () {
     final json = {
       'device': {
