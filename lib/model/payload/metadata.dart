@@ -161,7 +161,15 @@ final class MetadataDate extends MetadataValue {
   ///
   static const keys = {'timestamp', 'iso8601'};
 
-  static final _zoned = RegExp(r'T.*(Z|[+-]\d{2}:?\d{2})$');
+  /// A date, a time with seconds and a time zone; without the zone
+  /// [DateTime.parse] would read the string as local time
+  static final _zoned = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?'
+      r'(Z|z|[+-]\d{2}(:?\d{2})?)$');
+
+  /// Seconds of 0001-01-01 and 9999-12-31T23:59:59 UTC,
+  /// the years an ISO 8601 string spells with four digits
+  static const _firstSecond = -62135596800;
+  static const _lastSecond = 253402300799;
 
   /// Seconds since 1970 of an ISO 8601 date with a time and a time zone,
   /// or null for any other value
@@ -181,18 +189,23 @@ final class MetadataDate extends MetadataValue {
 
   DateTime get date => dateFromSeconds(timestamp);
 
-  /// A [timestamp] that isn't finite has no calendar date to spell
+  /// A [timestamp] that isn't finite or lies outside the years 1 to 9999
+  /// has no four-digit calendar date to spell, so only the timestamp is written.
+  /// The string is rounded to the millisecond, then cut to whole seconds,
+  /// as the library writes it.
   ///
   @override
-  Map<String, dynamic> get json => {
-        'timestamp': timestamp,
-        if (timestamp.isFinite)
-          'iso8601': DateTime.fromMillisecondsSinceEpoch(
-                  timestamp.floor() * 1000,
-                  isUtc: true)
+  Map<String, dynamic> get json {
+    final map = <String, dynamic>{'timestamp': timestamp};
+    if (timestamp >= _firstSecond && timestamp <= _lastSecond) {
+      final seconds = ((timestamp * 1000).round() / 1000).floor();
+      map['iso8601'] =
+          DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true)
               .toIso8601String()
-              .replaceFirst('.000Z', 'Z'),
-      };
+              .replaceFirst('.000Z', 'Z');
+    }
+    return map;
+  }
 
   @override
   bool operator ==(Object other) =>

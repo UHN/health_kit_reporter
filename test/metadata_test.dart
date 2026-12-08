@@ -45,6 +45,9 @@ void main() {
       ({'iso8601': '2021-07-21T16:26:40Z'}, 1626884800),
       ({'iso8601': '2021-07-21T18:26:40+02:00'}, 1626884800),
       ({'iso8601': '2021-07-21T16:26:40.500Z'}, 1626884800.5),
+      ({'iso8601': '2021-07-21T16:26:40z'}, 1626884800),
+      ({'iso8601': '2021-07-21T18:26:40+0200'}, 1626884800),
+      ({'iso8601': '2021-07-21T18:26:40+02'}, 1626884800),
       (
         {'timestamp': 1626884800.5, 'iso8601': '2021-07-21T16:26:40Z'},
         1626884800.5
@@ -70,6 +73,11 @@ void main() {
       (1626884801.7, '2021-07-21T16:26:41Z'),
       (0, '1970-01-01T00:00:00Z'),
       (-0.5, '1969-12-31T23:59:59Z'),
+      // Rounded to the millisecond first, as the library does
+      (1626884800.9999, '2021-07-21T16:26:41Z'),
+      (-0.0001, '1970-01-01T00:00:00Z'),
+      (-62135596800, '0001-01-01T00:00:00Z'),
+      (253402300799, '9999-12-31T23:59:59Z'),
     ];
     for (final (timestamp, iso8601) in dates) {
       expect(MetadataDate(timestamp).json,
@@ -83,6 +91,33 @@ void main() {
     expect(const MetadataDate(double.negativeInfinity).json,
         {'timestamp': double.negativeInfinity});
     expect(const MetadataDate(double.nan).json.keys, ['timestamp']);
+    // As the library encodes a date that isn't finite
+    expect(MetadataValue.fromJson({'timestamp': 'Infinity'}),
+        const MetadataDate(double.infinity));
+  });
+
+  test('metadata_date_outside_the_years_1_to_9999_writes_only_the_timestamp',
+      () {
+    for (final num timestamp in [
+      253402300800,
+      -62135596801,
+      8.64e12 + 1,
+      1e15,
+      1e300,
+      -1e300
+    ]) {
+      expect(MetadataDate(timestamp).json, {'timestamp': timestamp});
+    }
+  });
+
+  test('metadata_date_read_from_an_iso8601_string_is_sent_with_a_timestamp',
+      () {
+    final sut = Metadata.fromJson({
+      'date': {'iso8601': '2021-07-21T18:26:40.500+02:00'}
+    });
+    expect(sut.map, {
+      'date': {'timestamp': 1626884800.5, 'iso8601': '2021-07-21T16:26:40Z'}
+    });
   });
 
   test('metadata_rejects_dates_of_no_form', () {
@@ -90,6 +125,9 @@ void main() {
       {'iso8601': 'yesterday'},
       {'iso8601': '2021-07-21'},
       {'iso8601': '2021-07-21T16:26:40'},
+      {'iso8601': '2021-07-21T16:26Z'},
+      {'iso8601': '20210721T162640Z'},
+      {'iso8601': '2021-07-21T16:26:40,5Z'},
       <String, dynamic>{},
       {'iso8601': 1626884800},
       {'iso8601': null},
