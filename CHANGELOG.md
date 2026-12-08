@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.1.0](https://github.com/UHN/health_kit_reporter/compare/v3.0.0...v3.1.0) (2026-12-08)
+## [3.1.0] - 08.12.2026
 
 
 ### Features
