@@ -1,11 +1,12 @@
+import '../decorator/extensions.dart';
 import 'package:health_kit_reporter/model/type/electrocardiogram_type.dart';
 
-import 'device.dart';
 import 'sample.dart';
-import 'source_revision.dart';
+import 'metadata.dart';
+import 'payload.dart';
 
 /// Equivalent of [Electrocardiogram]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
@@ -16,15 +17,15 @@ import 'source_revision.dart';
 ///
 class Electrocardiogram extends Sample<ElectrocardiogramHarmonized> {
   const Electrocardiogram(
-    String uuid,
-    String identifier,
-    num startTimestamp,
-    num endTimestamp,
-    Device? device,
-    SourceRevision sourceRevision,
-    ElectrocardiogramHarmonized harmonized,
+    super.uuid,
+    super.identifier,
+    super.startTimestamp,
+    super.endTimestamp,
+    super.device,
+    super.sourceRevision,
+    super.harmonized,
     this.numberOfMeasurements,
-  ) : super(uuid, identifier, startTimestamp, endTimestamp, device, sourceRevision, harmonized);
+  );
 
   final int numberOfMeasurements;
 
@@ -32,32 +33,33 @@ class Electrocardiogram extends Sample<ElectrocardiogramHarmonized> {
   ///
   @override
   Map<String, dynamic> get map => {
-    'uuid': uuid,
-    'identifier': identifier,
-    'startTimestamp': startTimestamp,
-    'endTimestamp': endTimestamp,
-    'device': device?.map,
-    'sourceRevision': sourceRevision.map,
-    'harmonized': harmonized.map,
-    'numberOfMeasurements': numberOfMeasurements,
-  };
+        'uuid': uuid,
+        'identifier': identifier,
+        'startTimestamp': startTimestamp,
+        'endTimestamp': endTimestamp,
+        'device': device?.map,
+        'sourceRevision': sourceRevision.map,
+        'harmonized': harmonized.map,
+        'numberOfMeasurements': numberOfMeasurements,
+      };
 
   /// General constructor from JSON payload
   ///
   Electrocardiogram.fromJson(Map<String, dynamic> json)
-    : numberOfMeasurements = json['numberOfMeasurements'],
-      super.from(json, ElectrocardiogramHarmonized.fromJson(json['harmonized']));
+      : numberOfMeasurements = json['numberOfMeasurements'],
+        super.from(
+            json, ElectrocardiogramHarmonized.fromJson(json['harmonized']));
 }
 
 /// Equivalent of [Electrocardiogram.Harmonized]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
 /// Has a [ElectrocardiogramHarmonized.fromJson] constructor
 /// to create instances from JSON payload coming from iOS native code.
 ///
-class ElectrocardiogramHarmonized {
+class ElectrocardiogramHarmonized with Payload {
   const ElectrocardiogramHarmonized(
     this.averageHeartRate,
     this.averageHeartRateUnit,
@@ -78,59 +80,69 @@ class ElectrocardiogramHarmonized {
   final String symptomsStatus;
   final int count;
   final List<ElectrocardiogramVoltageMeasurement> voltageMeasurements;
-  final Map<String, dynamic>? metadata;
+  final Metadata? metadata;
 
   /// General map representation
   ///
+  @override
   Map<String, dynamic> get map => {
-    'averageHeartRate': averageHeartRate,
-    'averageHeartRateUnit': averageHeartRateUnit,
-    'samplingFrequency': samplingFrequency,
-    'samplingFrequencyUnit': samplingFrequencyUnit,
-    'classification': classification,
-    'symptomsStatus': symptomsStatus,
-    'count': count,
-    'voltageMeasurements': voltageMeasurements.map((e) => e.map).toList(),
-    'metadata': metadata,
-  };
+        'averageHeartRate': averageHeartRate,
+        'averageHeartRateUnit': averageHeartRateUnit,
+        'samplingFrequency': samplingFrequency,
+        'samplingFrequencyUnit': samplingFrequencyUnit,
+        'classification': classification,
+        'symptomsStatus': symptomsStatus,
+        'count': count,
+        'voltageMeasurements': voltageMeasurements.map((e) => e.map).toList(),
+        'metadata': metadata?.map,
+      };
 
   /// General constructor from JSON payload
   ///
   ElectrocardiogramHarmonized.fromJson(Map<String, dynamic> json)
-    : averageHeartRate = json['averageHeartRate'],
-      averageHeartRateUnit = json['averageHeartRateUnit'],
-      samplingFrequency = json['samplingFrequency'],
-      samplingFrequencyUnit = json['samplingFrequencyUnit'],
-      classification = json['classification'],
-      symptomsStatus = json['symptomsStatus'],
-      count = json['count'],
-      voltageMeasurements = ElectrocardiogramVoltageMeasurement.collect(json['voltageMeasurements']),
-      metadata = json['metadata'];
+      : averageHeartRate = tryParseNum(json['averageHeartRate']),
+        averageHeartRateUnit = json['averageHeartRateUnit'],
+        samplingFrequency = parseNum(json['samplingFrequency']),
+        samplingFrequencyUnit = json['samplingFrequencyUnit'],
+        classification = json['classification'],
+        symptomsStatus = json['symptomsStatus'],
+        count = json['count'],
+        voltageMeasurements = ElectrocardiogramVoltageMeasurement.collect(
+            json['voltageMeasurements']),
+        metadata = Metadata.tryFromJson(json['metadata']);
 }
 
 /// Equivalent of [Electrocardiogram.VoltageMeasurement]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
 /// Has a [ElectrocardiogramVoltageMeasurement.fromJson] constructor
 /// to create instances from JSON payload coming from iOS native code.
 ///
-class ElectrocardiogramVoltageMeasurement {
-  const ElectrocardiogramVoltageMeasurement(this.harmonized, this.timeSinceSampleStart);
+class ElectrocardiogramVoltageMeasurement with Payload {
+  const ElectrocardiogramVoltageMeasurement(
+    this.harmonized,
+    this.timeSinceSampleStart,
+  );
 
   final ElectrocardiogramVoltageMeasurementHarmonized harmonized;
   final num timeSinceSampleStart;
 
   /// General map representation
   ///
-  Map<String, dynamic> get map => {'harmonized': harmonized.map, 'timeSinceSampleStart': timeSinceSampleStart};
+  @override
+  Map<String, dynamic> get map => {
+        'harmonized': harmonized.map,
+        'timeSinceSampleStart': timeSinceSampleStart,
+      };
 
   /// General constructor from JSON payload
   ///
   ElectrocardiogramVoltageMeasurement.fromJson(Map<String, dynamic> json)
-    : harmonized = ElectrocardiogramVoltageMeasurementHarmonized.fromJson(json['harmonized']),
-      timeSinceSampleStart = json['timeSinceSampleStart'];
+      : harmonized = ElectrocardiogramVoltageMeasurementHarmonized.fromJson(
+            json['harmonized']),
+        timeSinceSampleStart = parseNum(json['timeSinceSampleStart']);
 
   /// Simplifies creating a list of objects from JSON payload.
   ///
@@ -145,26 +157,34 @@ class ElectrocardiogramVoltageMeasurement {
 }
 
 /// Equivalent of [Electrocardiogram.VoltageMeasurement.Harmonized]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [map] representation.
 ///
 /// Has a [ElectrocardiogramVoltageMeasurementHarmonized.fromJson] constructor
 /// to create instances from JSON payload coming from iOS native code.
 ///
-class ElectrocardiogramVoltageMeasurementHarmonized {
-  const ElectrocardiogramVoltageMeasurementHarmonized(this.value, this.unit);
+class ElectrocardiogramVoltageMeasurementHarmonized with Payload {
+  const ElectrocardiogramVoltageMeasurementHarmonized(
+    this.value,
+    this.unit,
+  );
 
   final num value;
   final String unit;
 
   /// General map representation
   ///
-  Map<String, dynamic> get map => {'value': value, 'unit': unit};
+  @override
+  Map<String, dynamic> get map => {
+        'value': value,
+        'unit': unit,
+      };
 
   /// General constructor from JSON payload
   ///
-  ElectrocardiogramVoltageMeasurementHarmonized.fromJson(Map<String, dynamic> json)
-    : value = json['value'],
-      unit = json['unit'];
+  ElectrocardiogramVoltageMeasurementHarmonized.fromJson(
+      Map<String, dynamic> json)
+      : value = parseNum(json['value']),
+        unit = json['unit'];
 }

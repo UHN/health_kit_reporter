@@ -1,11 +1,10 @@
 import 'deleted_object.dart';
 import 'sample.dart';
 
-/// Result class for one-shot anchored object queries.
+/// Result of [HealthKitReporter.queryAnchor]: the changes since the anchor
+/// passed in and the [newAnchor] to pass to the next query
+/// to receive only the changes after them.
 ///
-/// Contains samples added/modified since the provided anchor,
-/// objects deleted since the anchor, and a new anchor for
-/// subsequent queries.
 class AnchoredQueryResult {
   const AnchoredQueryResult({
     required this.samples,
@@ -13,21 +12,12 @@ class AnchoredQueryResult {
     this.newAnchor,
   });
 
-  /// Samples added or modified since the previous anchor
+  /// Samples added since the anchor
   final List<Sample> samples;
 
-  /// Objects deleted since the previous anchor
+  /// Objects deleted since the anchor; they carry only their uuid
   final List<DeletedObject> deletedObjects;
 
-  /// New anchor for subsequent queries. Store this value
-  /// and pass it to the next queryAnchor call to get only
-  /// changes since this point.
+  /// Base64 string; persist it as is
   final String? newAnchor;
-
-  /// General map representation
-  Map<String, dynamic> get map => {
-        'samples': samples.map((s) => s.map).toList(),
-        'deletedObjects': deletedObjects.map((d) => d.map).toList(),
-        'newAnchor': newAnchor,
-      };
 }

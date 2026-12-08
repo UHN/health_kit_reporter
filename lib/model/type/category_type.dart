@@ -1,7 +1,7 @@
 import '../../exceptions.dart';
 
 /// Equivalent of [CategoryType]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [identifier] extension representing
 /// original [String] of the type.
@@ -118,7 +118,8 @@ extension CategoryTypeIdentifier on CategoryType {
       case CategoryType.contraceptive:
         return 'HKCategoryTypeIdentifierContraceptive';
       case CategoryType.environmentalAudioExposureEvent:
-        return 'HKCategoryTypeIdentifierEnvironmentalAudioExposureEvent';
+        // HealthKit renamed audioExposureEvent; both name the same type
+        return 'HKCategoryTypeIdentifierAudioExposureEvent';
       case CategoryType.headphoneAudioExposureEvent:
         return 'HKCategoryTypeIdentifierHeadphoneAudioExposureEvent';
       case CategoryType.handwashingEvent:

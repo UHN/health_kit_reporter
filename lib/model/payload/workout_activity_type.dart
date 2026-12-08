@@ -1,11 +1,11 @@
 /// Equivalent of [HKWorkoutActivityType]
-/// from [HealthKitReporter] https://cocoapods.org/pods/HealthKitReporter
+/// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// Supports [String] description extension [Description]
 /// for available cases
 ///
 /// Has a factory method [from]
-/// Creating from [String]
+/// Creating from [int]; an unknown value reads as [other]
 ///
 enum WorkoutActivityType {
   americanFootball,
@@ -337,7 +337,7 @@ extension Description on WorkoutActivityType {
       case WorkoutActivityType.play:
         return 'Play';
       case WorkoutActivityType.preparationAndRecovery:
-        return 'Prepare and Recovery';
+        return 'Preparation and Recovery';
       case WorkoutActivityType.racquetball:
         return 'Racquetball';
       case WorkoutActivityType.rowing:
@@ -419,7 +419,7 @@ extension Description on WorkoutActivityType {
       case WorkoutActivityType.mixedCardio:
         return 'Mixed Cardio';
       case WorkoutActivityType.handCycling:
-        return 'Handy Cycling';
+        return 'Hand Cycling';
       case WorkoutActivityType.discSports:
         return 'Disc Sports';
       case WorkoutActivityType.fitnessGaming:
@@ -429,7 +429,7 @@ extension Description on WorkoutActivityType {
       case WorkoutActivityType.socialDance:
         return 'Social Dance';
       case WorkoutActivityType.pickleball:
-        return 'Pickerball';
+        return 'Pickleball';
       case WorkoutActivityType.cooldown:
         return 'Cooldown';
       case WorkoutActivityType.swimBikeRun:
@@ -615,6 +615,8 @@ extension WorkoutActivityTypeFactory on WorkoutActivityType {
         return WorkoutActivityType.underwaterDiving;
       case 3000:
         return WorkoutActivityType.other;
+      // A workout type newer than this list reads as [other],
+      // so one new HealthKit type can't fail a whole workout query.
       default:
         return WorkoutActivityType.other;
     }

@@ -4,6 +4,13 @@ import 'package:health_kit_reporter/model/payload/workout_activity_type.dart';
 import 'package:health_kit_reporter/model/payload/workout_event_type.dart';
 
 void main() {
+  test('workout_activity_type_unknown_value_reads_as_other', () {
+    expect(WorkoutActivityTypeFactory.from(13), WorkoutActivityType.cycling);
+    expect(WorkoutActivityTypeFactory.from(3000), WorkoutActivityType.other);
+    expect(WorkoutActivityTypeFactory.from(9999), WorkoutActivityType.other);
+    expect(WorkoutActivityTypeFactory.from(0), WorkoutActivityType.other);
+  });
+
   test('workout_parse_from_json', () {
     final json = {
       'device': {
@@ -89,7 +96,7 @@ void main() {
         WorkoutEventType.pause.value);
     expect(sut.workoutEvents[0].harmonized.type.description,
         WorkoutEventType.pause.description);
-    expect(sut.workoutEvents[0].harmonized.metadata, {'some': 'meta'});
+    expect(sut.workoutEvents[0].harmonized.metadata?.map, {'some': 'meta'});
     expect(sut.harmonized.totalFlightsClimbedUnit, 'count');
     expect(sut.harmonized.totalEnergyBurnedUnit, 'Cal');
     expect(sut.harmonized.totalEnergyBurned, 1.2);
@@ -100,6 +107,6 @@ void main() {
     expect(sut.harmonized.totalDistanceUnit, 'm');
     expect(sut.harmonized.totalDistance, 123);
     expect(sut.harmonized.totalSwimmingStrokeCountUnit, 'count');
-    expect(sut.harmonized.metadata, {'HKWasUserEntered': '1'});
+    expect(sut.harmonized.metadata?.map, {'HKWasUserEntered': '1'});
   });
 }
