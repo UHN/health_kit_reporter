@@ -4,7 +4,7 @@ import '../decorator/extensions.dart';
 /// from [HealthKitReporter] https://github.com/kvs-coder/HealthKitReporter
 ///
 /// A flat JSON object whose values are strings, numbers, booleans,
-/// dates as `{"timestamp": <seconds since 1970>}`
+/// dates as `{"timestamp": <seconds since 1970>, "iso8601": <ISO 8601 string>}`
 /// and quantities as `{"value": <number>, "unit": <unit>}`.
 ///
 /// Supports [map] representation, which the native side reads back
@@ -70,8 +70,13 @@ sealed class MetadataValue {
     if (json is num) return MetadataNumber(json);
     if (json is String) return MetadataString(json);
     if (json is Map) {
-      if (json.length == 1 && json['timestamp'] != null) {
-        return MetadataDate(parseNum(json['timestamp']));
+      if (json.keys.every(MetadataDate.keys.contains)) {
+        // The timestamp wins and `iso8601` is not read
+        if (json['timestamp'] != null) {
+          return MetadataDate(parseNum(json['timestamp']));
+        }
+        final timestamp = MetadataDate.tryParseIso8601(json['iso8601']);
+        if (timestamp != null) return MetadataDate(timestamp);
       }
       if (json.length == 2 && json['value'] != null && json['unit'] is String) {
         return MetadataQuantity(parseNum(json['value']), json['unit']);
@@ -146,8 +151,26 @@ final class MetadataBool extends MetadataValue {
 
 /// A date metadata value; [timestamp] is seconds since 1970
 ///
+/// Written as `{"timestamp": <seconds>, "iso8601": <UTC, whole seconds>}`
+/// and read from either key; when both are present the timestamp wins.
+///
 final class MetadataDate extends MetadataValue {
   const MetadataDate(this.timestamp);
+
+  /// Keys of the JSON representation
+  ///
+  static const keys = {'timestamp', 'iso8601'};
+
+  static final _zoned = RegExp(r'T.*(Z|[+-]\d{2}:?\d{2})$');
+
+  /// Seconds since 1970 of an ISO 8601 date with a time and a time zone,
+  /// or null for any other value
+  ///
+  static num? tryParseIso8601(dynamic value) {
+    if (value is! String || !_zoned.hasMatch(value)) return null;
+    final date = DateTime.tryParse(value);
+    return date == null ? null : date.microsecondsSinceEpoch / 1000000;
+  }
 
   /// Creates the value from a [DateTime]
   ///
@@ -158,8 +181,18 @@ final class MetadataDate extends MetadataValue {
 
   DateTime get date => dateFromSeconds(timestamp);
 
+  /// A [timestamp] that isn't finite has no calendar date to spell
+  ///
   @override
-  Map<String, num> get json => {'timestamp': timestamp};
+  Map<String, dynamic> get json => {
+        'timestamp': timestamp,
+        if (timestamp.isFinite)
+          'iso8601': DateTime.fromMillisecondsSinceEpoch(
+                  timestamp.floor() * 1000,
+                  isUtc: true)
+              .toIso8601String()
+              .replaceFirst('.000Z', 'Z'),
+      };
 
   @override
   bool operator ==(Object other) =>

@@ -12,7 +12,10 @@ void main() {
     'HKWasUserEntered': true,
     'HKSyncVersion': 2,
     'HKAverageMETs': 3.5,
-    'HKDateOfEarliestDataUsedForEstimate': {'timestamp': 1601065755.5},
+    'HKDateOfEarliestDataUsedForEstimate': {
+      'timestamp': 1601065755.5,
+      'iso8601': '2020-09-25T20:29:15Z'
+    },
     'HKHeartRateEventThreshold': {'value': 120, 'unit': 'count/min'},
   };
 
@@ -34,6 +37,69 @@ void main() {
         as MetadataDate;
     expect(date.date.toUtc(), DateTime.utc(2020, 9, 25, 20, 29, 15, 500));
     expect(MetadataDate.fromDateTime(date.date), date);
+  });
+
+  test('metadata_date_reads_a_timestamp_an_iso8601_string_or_both', () {
+    const dates = <(Map<String, dynamic>, num)>[
+      ({'timestamp': 1626884800.5}, 1626884800.5),
+      ({'iso8601': '2021-07-21T16:26:40Z'}, 1626884800),
+      ({'iso8601': '2021-07-21T18:26:40+02:00'}, 1626884800),
+      ({'iso8601': '2021-07-21T16:26:40.500Z'}, 1626884800.5),
+      (
+        {'timestamp': 1626884800.5, 'iso8601': '2021-07-21T16:26:40Z'},
+        1626884800.5
+      ),
+      // The timestamp wins and the string is not read
+      (
+        {'timestamp': 1626884800, 'iso8601': '1999-01-01T00:00:00Z'},
+        1626884800
+      ),
+      ({'timestamp': 1626884800, 'iso8601': 'yesterday'}, 1626884800),
+    ];
+    for (final (json, timestamp) in dates) {
+      expect(MetadataValue.fromJson(json), MetadataDate(timestamp),
+          reason: '$json');
+    }
+  });
+
+  test('metadata_date_writes_a_timestamp_and_an_iso8601_string', () {
+    const dates = <(num, String)>[
+      (1626884800, '2021-07-21T16:26:40Z'),
+      // The string carries whole seconds; the timestamp keeps the fraction
+      (1626884800.5, '2021-07-21T16:26:40Z'),
+      (1626884801.7, '2021-07-21T16:26:41Z'),
+      (0, '1970-01-01T00:00:00Z'),
+      (-0.5, '1969-12-31T23:59:59Z'),
+    ];
+    for (final (timestamp, iso8601) in dates) {
+      expect(MetadataDate(timestamp).json,
+          {'timestamp': timestamp, 'iso8601': iso8601});
+    }
+  });
+
+  test('metadata_date_that_is_not_finite_writes_only_the_timestamp', () {
+    expect(const MetadataDate(double.infinity).json,
+        {'timestamp': double.infinity});
+    expect(const MetadataDate(double.negativeInfinity).json,
+        {'timestamp': double.negativeInfinity});
+    expect(const MetadataDate(double.nan).json.keys, ['timestamp']);
+  });
+
+  test('metadata_rejects_dates_of_no_form', () {
+    for (final json in <Map<String, dynamic>>[
+      {'iso8601': 'yesterday'},
+      {'iso8601': '2021-07-21'},
+      {'iso8601': '2021-07-21T16:26:40'},
+      <String, dynamic>{},
+      {'iso8601': 1626884800},
+      {'iso8601': null},
+      {'timestamp': 1626884800, 'unit': 's'},
+      {'iso8601': '2021-07-21T16:26:40Z', 'unit': 's'},
+      {'timestamp': 1626884800, 'iso8601': '2021-07-21T16:26:40Z', 'unit': 's'},
+    ]) {
+      expect(() => MetadataValue.fromJson(json), throwsFormatException,
+          reason: '$json');
+    }
   });
 
   test('metadata_round_trips_in_the_same_flat_shape', () {

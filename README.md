@@ -12,7 +12,7 @@ A Flutter wrapper for [HealthKitReporter](https://github.com/kvs-coder/HealthKit
 
 - iOS 15 or newer (vision prescriptions and attachments need iOS 16, workout effort, state of mind and scored assessments iOS 18, medications iOS 26).
 - Flutter 3.44 / Dart 3.5 or newer.
-- **Swift Package Manager.** The plugin resolves HealthKitReporter `from: "4.1.1"` through SwiftPM; it is not available through CocoaPods (CocoaPods trunk becomes read-only on 2 December 2026, and HealthKitReporter stays on CocoaPods at 3.1.0).
+- **Swift Package Manager.** The plugin resolves HealthKitReporter `from: "4.2.0"` from [UHN/HealthKitReporter](https://github.com/UHN/HealthKitReporter) through SwiftPM; it is not available through CocoaPods (CocoaPods trunk becomes read-only on 2 December 2026, and HealthKitReporter stays on CocoaPods at 3.1.0).
 
 ## Getting Started
 
@@ -231,7 +231,7 @@ final doses = await HealthKitReporter.medicationDoseEventQuery(
     medicationConceptIdentifier: medications.first.medication.identifier);
 ```
 
-**Metadata** is a flat JSON object, modelled as `Metadata`, a map of `MetadataValue`s: `MetadataString`, `MetadataNumber`, `MetadataBool`, `MetadataDate` (`{"timestamp": <seconds since 1970>}`) and `MetadataQuantity` (`{"value": <number>, "unit": <unit>}`). Saving sends it back in the same shape.
+**Metadata** is a flat JSON object, modelled as `Metadata`, a map of `MetadataValue`s: `MetadataString`, `MetadataNumber`, `MetadataBool`, `MetadataDate` (`{"timestamp": <seconds since 1970>, "iso8601": <UTC, whole seconds>}`, read from either key; the timestamp wins) and `MetadataQuantity` (`{"value": <number>, "unit": <unit>}`). Saving sends it back in the same shape.
 
 ```dart
 final metadata = quantity.harmonized.metadata;
