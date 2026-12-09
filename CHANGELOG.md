@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.1.0] - 08.12.2026
+
+
+### Features
+
+* **metadata:** read and write metadata dates as a timestamp and an ISO 8601 string ([95f5cbc](https://github.com/UHN/health_kit_reporter/commit/95f5cbc912b322f03025a88372f510ce4e57c91e))
+* one-shot anchored query with queryAnchor ([0c7c9ac](https://github.com/UHN/health_kit_reporter/commit/0c7c9ac19e2bc9db156df9dd6f10de9b6b888b9c))
+* upstream 3.0.0 with queryAnchor and a fallback for unknown workout types ([2b14950](https://github.com/UHN/health_kit_reporter/commit/2b149505e8324db8166131387a09874116496e7e))
+
+
+### Fixes
+
+* **metadata:** spell a metadata date's ISO 8601 string as the library does ([642e5ee](https://github.com/UHN/health_kit_reporter/commit/642e5ee3ddc074d8b0fc94d9ecf7de6c26ca69fb))
+* **workout:** read an unknown workout activity type as other ([0c9ad17](https://github.com/UHN/health_kit_reporter/commit/0c9ad17dc0e825194742859b7ec76ae6abc89336))
+
 ## [3.0.0] - 09.10.2026
 
 
